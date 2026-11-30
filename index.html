@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#681f32">
+<title>our fourth winter ♥</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#f8e6e9,#fff8f4);color:#652638;font-family:Georgia,serif;text-align:center;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.screen{min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px}
+.screen.active{display:flex}
+.panel{max-width:680px;width:100%;padding:42px 24px;background:#fffaf8;border:1px solid #e8c8cf;border-radius:25px;box-shadow:0 12px 35px #65263818}
+.kicker,.label{font:11px Arial;letter-spacing:3px;text-transform:lowercase;color:#a66b78}
+h1{font-size:clamp(35px,8vw,57px);font-weight:normal;margin:18px 0;color:#652638}
+p{font-size:18px;line-height:1.7}
+.btn{background:#70263a;color:white;border:0;border-radius:30px;padding:15px 28px;margin-top:18px}
+.envelope{font-size:80px;margin:15px}
+#calendar{display:none;min-height:100vh;padding:30px 14px}
+#calendar.active{display:block}
+.grid{max-width:850px;margin:28px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.door{min-height:105px;border:1px solid #e4c0c9;border-radius:15px;background:linear-gradient(140deg,#fffafa,#f0d7de);color:#70263a;box-shadow:0 5px 15px #65263812;padding:8px}
+.door:hover:not(:disabled){transform:translateY(-3px)}
+.door b{display:block;font:12px Arial;letter-spacing:2px;color:#a66b78;margin-bottom:8px}
+.door span{font-size:26px}
+.door small{display:block;margin-top:6px;color:#94616d;font-style:italic}
+.door:disabled{cursor:not-allowed;opacity:.55;filter:grayscale(.45);box-shadow:none}
+.modal{display:none;position:fixed;inset:0;background:#291019cc;z-index:5;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.card{position:relative;background:#fffaf8;border-radius:23px;padding:38px 25px 28px;max-width:540px;width:100%;max-height:88vh;overflow:auto}
+.close{position:absolute;right:13px;top:8px;background:none;border:0;font-size:30px;color:#70263a}
+.card h2{font-weight:normal;font-size:29px;margin:15px 0;color:#70263a}
+.message{font-size:18px;line-height:1.7;white-space:pre-line}
+.music,.coupon{background:#fff2f4;border:1px solid #e5c4cc;border-radius:18px;padding:20px;margin-top:18px}
+.vinyl{width:125px;height:125px;border-radius:50%;margin:5px auto 18px;background:repeating-radial-gradient(circle,#24151c 0 4px,#49313b 5px 7px);display:grid;place-items:center;animation:spin 8s linear infinite}
+.vinyl:after{content:"♥";background:#c77a8b;color:white;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.music a{display:inline-block;margin:10px 4px;padding:9px 13px;border:1px solid #dcb4be;border-radius:25px;color:#87364b;text-decoration:none;font:13px Arial}
+.coupon{border:2px dashed #c57d8d}
+.coupon strong{display:block;font:bold 21px Arial;margin-bottom:12px}
+.snow{font-size:60px;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(5deg)}}
+.heart{display:inline-block;animation:bob 1.8s infinite;color:#bd526d}
+.spark{position:fixed;pointer-events:none;z-index:8;font-size:24px;animation:burst 1.7s forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(1.5) rotate(130deg);opacity:0}}
+@media(max-width:500px){
+.grid{gap:7px}.door{min-height:91px}
+.door span{font-size:22px}.door small{font-size:10px}
+.panel{padding:35px 20px}
+}
+</style>
+</head>
+<body>
+
+<section class="screen active" id="welcome">
+<div class="panel">
+<div class="kicker">a little surprise for you</div>
+<div class="envelope">💌</div>
+<h1>a little gift<br>for you</h1>
+<p>я приготовила для тебя кое-что особенное.<br>открывай по одному маленькому сюрпризу ♥</p>
+<button class="btn" onclick="acceptGift()">accept my gift</button>
+</div>
+</section>
+
+<section class="screen" id="accepted">
+<div class="panel">
+<div class="kicker">just for you</div>
+<h1>gift is accepted <span class="heart">♥</span></h1>
+<p>ура! теперь впереди 24 маленьких повода улыбнуться.</p>
+<div style="font-size:35px">♡ ✧ ♡ ✧ ♡</div>
+<button class="btn" onclick="showCalendar()">open our calendar</button>
+</div>
+</section>
+
+<main id="calendar">
+<div class="kicker">december • made with love</div>
+<h1>another christmas<br>with you ♥</h1>
+<p style="font-style:italic">24 little things i want you to know</p>
+<div class="grid" id="doors"></div>
+<p style="font-size:13px;color:#94616d">one new surprise every day • new york time</p>
+<p style="font-style:italic">made with love, just for you ♥</p>
+</main>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="card">
+<button class="close" onclick="closeModal()">×</button>
+<div class="label" id="dayLabel"></div>
+<h2 id="heading"></h2>
+<div class="message" id="content"></div>
+</div>
+</div>
+
+<script>
+const days=[
+{title:"our fourth winter ♥",text:"я очень счастлива проводить нашу четвёртую зиму вместе. надеюсь, этот календарь обрадует тебя так же, как меня радуешь ты. люблю тебя ♥"},
+{title:"a little christmas song",song:"Last Christmas",artist:"Wham!"},
+{title:"хорошего дня!",text:"ты делаешь каждый мой день только лучше. хорошего дня, любимый! ♥"},
+{title:"i love listening to you",text:"люблю, когда ты рассказываешь о том, что тебе действительно интересно! мне нравится слушать тебя и узнавать, что у тебя на уме. ✨",fire:true},
+{title:"твой смех ♥",text:"спасибо за твой смех, он поднимает мне настроение даже в самый плохой день."},
+{title:"мелочи",text:"мне очень тепло от того, как внимательно ты относишься к мелочам. я замечаю это и очень ценю."},
+{title:"snowman",song:"Snowman",artist:"Sia"},
+{title:"a little reminder",text:"you make ordinary days feel a little more magical. i'm so lucky to have you in my life. ♥"},
+{title:"a tiny bit of magic",gif:true},
+{title:"your special coupon",coupon:"ONE (1) FREE HUG",description:"один крепкий обнимательный купон. можно предъявить в любой момент — срок действия не ограничен. обнимашки прилагаются автоматически ♥"},
+{title:"ты классный!",text:"просто напоминание: ты классный и у тебя всё получится!! ❤️ я в тебя верю."},
+{title:"a hug through the screen",text:"if i could send you one thing through the screen, it would be a hug that lasts until i see you again. ♥"},
+{title:"my favourite person",text:"you are my favourite notification, my favourite hello, and my favourite person. ♥"},
+{title:"my favourite place",text:"if i had to choose my favourite place, it would be anywhere next to you. ♥"},
+{title:"завтра праздник!",text:"завтра главный праздник! спасибо, что этот месяц был таким тёплым благодаря тебе. очень много тебя целую и обнимаю ❤️"},
+{title:"Damn I Love Miami",song:"Damn I Love Miami",artist:"Pitbull"},
+{title:"спасибо тебе",text:"спасибо за то, что просто существуешь и делаешь мои дни ярче. я очень рада, что ты есть в моей жизни ♥"},
+{title:"посмотрим вместе",text:"наверное, мы посмотрим это вместе. я так счастлива, что у нас всё получилось, и я очень тебя люблю. поцелую вживую))"},
+{title:"massage coupon",coupon:"MASSAGE COUPON",description:"на массажики вживую))) можно предъявить в любой момент. владелица купона обязуется стараться, чтобы тебе было очень хорошо ♥"},
+{title:"a little dancing snowman",gif:true},
+{title:"мы — дым",song:"Мы — дым",artist:""},
+{title:"дэни ♥",text:"ты в моих мыслях навсегда, дэни. а сейчас ещё и рядом со мной ❤️"},
+{title:"доброе утро!!",text:"доброе утро!! надеюсь, твой день такой же добрый, как и ты ☀️"},
+{title:"MERRY CHRISTMAS",text:"MERRY CHRISTMAS, MY LOVE! пусть этот день будет таким же тёплым и прекрасным, как ты. я тебя очень-очень люблю! ❤️",fire:true}
+];
+
+const symbols=["♥","♫","☀","✧","♡","❄","♫","✉","❄","🎟","♥","☁","♡","✧","🎄","♫","♥","🎬","🎟","☃","♫","♥","☀","✦"];
+
+function acceptGift(){
+document.getElementById("welcome").classList.remove("active");
+document.getElementById("accepted").classList.add("active");
+}
+function showCalendar(){
+document.getElementById("accepted").classList.remove("active");
+document.getElementById("calendar").classList.add("active");
+}
+
+function nyDate(){
+let p=new Intl.DateTimeFormat("en-CA",{
+timeZone:"America/New_York",
+year:"numeric",month:"2-digit",day:"2-digit"
+}).formatToParts(new Date());
+let o={};
+p.forEach(x=>o[x.type]=x.value);
+return `${o.year}-${o.month}-${o.day}`;
+}
+function isUnlocked(i){
+return nyDate() >= `2026-12-${String(i+1).padStart(2,"0")}`;
+}
+function build(){
+const grid=document.getElementById("doors");
+days.forEach((d,i)=>{
+let b=document.createElement("button");
+b.className="door";
+b.innerHTML=`<b>day ${String(i+1).padStart(2,"0")}</b><span>${symbols[i]}</span><small>${isUnlocked(i)?"open me ♥":"🔒 locked"}</small>`;
+b.disabled=!isUnlocked(i);
+b.onclick=()=>openDay(i);
+grid.appendChild(b);
+});
+}
+function openDay(i){
+if(!isUnlocked(i))return;
+let d=days[i];
+document.getElementById("dayLabel").textContent="day "+String(i+1).padStart(2,"0");
+document.getElementById("heading").textContent=d.title;
+let c=document.getElementById("content");
+c.className="message";
+c.innerHTML="";
+if(d.song){
+c.innerHTML=`<div class="music"><div class="vinyl"></div><div style="font-size:20px">${d.song}</div><div style="color:#986a75">${d.artist||"a song for you"}</div><a target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(d.song+" "+d.artist)}">find on spotify ↗</a><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(d.song+" "+d.artist)}">listen on youtube ↗</a></div>`;
+}else if(d.coupon){
+c.innerHTML=`<div class="coupon"><strong>${d.coupon}</strong>${d.description}</div>`;
+}else if(d.gif){
+c.innerHTML=`<div class="snow">⛄ <span class="heart">♥</span> ❄️</div><div>sending you a little animated hug! ♥</div><div style="font-size:25px;margin-top:15px">❄ ✧ ❄ ✧ ❄</div>`;
+}else{
+c.textContent=d.text;
+}
+document.getElementById("modal").classList.add("show");
+if(d.fire)fireworks();
+}
+function closeModal(){
+document.getElementById("modal").classList.remove("show");
+}
+function fireworks(){
+let icons=["✦","✧","♥","✨","❋"];
+for(let i=0;i<24;i++){
+let s=document.createElement("span");
+s.className="spark";
+s.textContent=icons[i%icons.length];
+s.style.left=(10+Math.random()*80)+"vw";
+s.style.top=(35+Math.random()*35)+"vh";
+s.style.setProperty("--x",(Math.random()*180-90)+"px");
+s.style.setProperty("--y",(Math.random()*-180-30)+"px");
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),1800);
+}
+}
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape")closeModal();
+});
+build();
+</script>
+</body>
+</html>
